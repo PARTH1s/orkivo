@@ -1,0 +1,16 @@
+{
+  "name": "@orkivo/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:worker": "node --env-file-if-exists=../../.env --watch dist/worker.js",
+    "dev:scheduler": "node --env-file-if-exists=../../.env --watch dist/scheduler.js",
+    "start:worker": "node dist/worker.js",
+    "start:scheduler": "node dist/scheduler.js"
+  },
+  "dependencies": {
+    "@orkivo/db": "0.0.0",
+    "@orkivo/shared": "0.0.0"
+  }
+}
