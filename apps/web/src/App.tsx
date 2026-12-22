@@ -2,7 +2,7 @@ import { SERVICE_NAMES, type HealthResponse } from '@orkivo/shared';
 import { useQuery } from '@tanstack/react-query';
 
 async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch('/api/health');
+  const response = await fetch('/api/health/live');
   if (!response.ok) throw new Error(`Health check failed: ${response.status}`);
   return (await response.json()) as HealthResponse;
 }
