@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: ['format:check', lint, test, build]
+        task: ['format:check', lint, build]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,3 +31,37 @@ jobs:
       - if: matrix.task == 'lint'
         run: npm run typecheck
       - run: npm run ${{ matrix.task }}
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: orkivo
+          POSTGRES_PASSWORD: orkivo
+          POSTGRES_DB: orkivo
+        ports: ['5434:5432']
+        options: >-
+          --health-cmd "pg_isready -U orkivo -d orkivo"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6380:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://orkivo:orkivo@localhost:5434/orkivo
+      REDIS_URL: redis://localhost:6380
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b packages/db
+      - run: npm run db:migrate
+      - run: npm test
