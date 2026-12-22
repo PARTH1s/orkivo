@@ -10,13 +10,14 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "tsc -b && concurrently -k -n build,api,worker,sched,web \"tsc -b --watch --preserveWatchOutput\" \"npm run dev -w @orkivo/api\" \"npm run dev:worker -w @orkivo/worker\" \"npm run dev:scheduler -w @orkivo/worker\" \"npm run dev -w @orkivo/web\"",
+    "dev": "tsc -b && npm run db:migrate && concurrently -k -n build,api,worker,sched,web \"tsc -b --watch --preserveWatchOutput\" \"npm run dev -w @orkivo/api\" \"npm run dev:worker -w @orkivo/worker\" \"npm run dev:scheduler -w @orkivo/worker\" \"npm run dev -w @orkivo/web\"",
     "build": "tsc -b && npm run build -w @orkivo/web",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    "test": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "db:migrate": "npm run migrate -w @orkivo/db"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
