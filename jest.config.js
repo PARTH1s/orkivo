@@ -8,6 +8,7 @@ export default {
   // Tests run against package sources, so no build is needed first.
   moduleNameMapper: {
     '^@orkivo/(shared|db)$': '<rootDir>/packages/$1/src/index.ts',
+    '^@orkivo/db/testing$': '<rootDir>/packages/db/src/testing.ts',
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   transform: {
