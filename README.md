@@ -26,7 +26,7 @@ npm run dev
 ```
 
 - Web: http://localhost:5173
-- API: http://localhost:3000/health/live (process up), `/health/ready` (database and Redis reachable)
+- API: http://localhost:3000/api/health/live (process up), `/health/ready` (database and Redis reachable)
 - Postgres: `localhost:5434`, Redis: `localhost:6380`
 
 ## Database
@@ -35,6 +35,20 @@ Schema changes are plain SQL files in `packages/db/migrations`, named `NNNN_desc
 
 - Never edit a migration that has been applied: the runner stores a checksum and refuses to continue. Add a new one instead.
 - Each migration runs in its own transaction and an advisory lock keeps two processes from migrating at once.
+
+## Auth
+
+- `POST /api/auth/register`, `/login`, `/refresh`, `/logout` and `GET /api/auth/me`
+- The access token (JWT, 15 minutes) comes in the response body; the client keeps it in memory. The refresh token is an httpOnly, SameSite=Strict cookie and only its hash is stored.
+- Refresh tokens rotate on every use. Reusing an old one revokes that login's whole token family, except within 10 seconds, so two tabs refreshing together do not log the user out.
+- Every endpoint needs a login unless marked public. Roles: `viewer` < `operator` < `admin`; new accounts are viewers.
+- Create the first admin (or promote an existing user):
+
+  ```sh
+  ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a long password' npm run create-admin
+  ```
+
+Errors always have the shape `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
 
 ## Checks
 
