@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "db:migrate": "npm run migrate -w @orkivo/db"
+    "db:migrate": "npm run migrate -w @orkivo/db",
+    "create-admin": "npm run create-admin -w @orkivo/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

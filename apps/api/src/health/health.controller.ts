@@ -1,4 +1,5 @@
 import { Controller, Get, HttpStatus, Inject, Res } from '@nestjs/common';
+import { Public } from '../auth/decorators.js';
 import type { Pool } from '@orkivo/db';
 import {
   healthy,
@@ -12,6 +13,7 @@ import { REDIS, type Redis } from '../redis/redis.module.js';
 
 const CHECK_TIMEOUT_MS = 2_000;
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(
