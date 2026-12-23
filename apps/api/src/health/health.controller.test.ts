@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../app.module.js';
+import { configureApp } from '../configure-app.js';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config.js';
 
 async function startApp(overrides: Partial<AppConfig> = {}): Promise<INestApplication<Server>> {
@@ -12,6 +13,7 @@ async function startApp(overrides: Partial<AppConfig> = {}): Promise<INestApplic
     .useValue({ ...loadConfig(), ...overrides })
     .compile();
   const app = module.createNestApplication<INestApplication<Server>>({ logger: false });
+  configureApp(app);
   return app.init();
 }
 
@@ -25,16 +27,16 @@ describe('health endpoints', () => {
 
     it('GET /health/live is ok', async () => {
       await request(app.getHttpServer())
-        .get('/health/live')
+        .get('/api/health/live')
         .expect(200, { status: 'ok', service: 'api' });
     });
 
     it('GET /health/ready reports both dependencies up', async () => {
       // Redis connects in the background; give it a moment after startup.
-      let response = await request(app.getHttpServer()).get('/health/ready');
+      let response = await request(app.getHttpServer()).get('/api/health/ready');
       for (let i = 0; i < 20 && response.status !== 200; i++) {
         await new Promise((resolve) => setTimeout(resolve, 100));
-        response = await request(app.getHttpServer()).get('/health/ready');
+        response = await request(app.getHttpServer()).get('/api/health/ready');
       }
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
@@ -56,12 +58,12 @@ describe('health endpoints', () => {
     afterAll(() => app.close());
 
     it('GET /health/live is still ok', async () => {
-      await request(app.getHttpServer()).get('/health/live').expect(200);
+      await request(app.getHttpServer()).get('/api/health/live').expect(200);
     });
 
     it('GET /health/ready answers 503 and names what is down', async () => {
       await request(app.getHttpServer())
-        .get('/health/ready')
+        .get('/api/health/ready')
         .expect(503, { status: 'unavailable', checks: { database: 'down', redis: 'down' } });
     });
   });
