@@ -50,6 +50,13 @@ Schema changes are plain SQL files in `packages/db/migrations`, named `NNNN_desc
 
 Errors always have the shape `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
 
+## Web app
+
+- Login and register pages; the session survives a reload through the refresh cookie.
+- The access token lives only in memory. When requests get 401, the client refreshes once, however many requests failed together, and retries them.
+- Pages and nav items can require a role. This only hides things; the API enforces every role check.
+- Light and dark mode follow the system setting.
+
 ## Checks
 
 ```sh
