@@ -1,6 +1,8 @@
 /** @type {import('jest').Config} */
 export default {
   testEnvironment: 'node',
+  // Integration tests create real databases; leave room for slow CI machines.
+  testTimeout: 15_000,
   roots: ['<rootDir>/apps', '<rootDir>/packages'],
   testMatch: ['**/src/**/*.test.{ts,tsx}'],
   modulePathIgnorePatterns: ['/dist/'],
