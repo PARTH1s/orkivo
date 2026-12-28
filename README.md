@@ -50,6 +50,13 @@ Schema changes are plain SQL files in `packages/db/migrations`, named `NNNN_desc
 
 Errors always have the shape `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
 
+## Jobs API
+
+- `POST /api/jobs` (operator or admin) with a `type`, its `payload` and optional `queue`, `priority` (-100 to 100), `runAt`, `maxAttempts` and `timeoutMs`. Job types and their payloads are defined in `packages/shared/src/jobs.ts`; unknown types are refused.
+- Send an `Idempotency-Key` header to make retries safe: the same key with the same body returns the same job (header `Idempotency-Replayed: true`), a different body with that key gets 422. Keys are per user and last 24 hours. Parallel requests with one key create one job, because a unique key in Postgres decides, not a check in code.
+- `GET /api/jobs/:id` and `GET /api/jobs?status=queued,dead&queue=default&type=demo.sleep&limit=25&cursor=...`, newest first with cursor pagination.
+- After a job that can run now is committed, the API publishes on Redis so idle workers wake up. Workers will also poll, so a lost message only delays a job.
+
 ## Web app
 
 - Login and register pages; the session survives a reload through the refresh cookie.
