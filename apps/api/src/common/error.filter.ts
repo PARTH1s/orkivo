@@ -18,6 +18,7 @@ const CODE_BY_STATUS: Record<number, ErrorCode> = {
   409: 'CONFLICT',
   413: 'VALIDATION_FAILED',
   429: 'RATE_LIMITED',
+  422: 'VALIDATION_FAILED',
 };
 
 /** Turns every error into `{ error: { code, message, details? } }`. */
