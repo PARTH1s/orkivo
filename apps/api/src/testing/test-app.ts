@@ -89,3 +89,20 @@ export function cookieFrom(headers: Record<string, unknown>, name: string): stri
   const cookie = setCookie?.find((value) => value.startsWith(`${name}=`));
   return cookie?.slice(name.length + 1).split(';')[0];
 }
+
+let userCounter = 0;
+
+/** Registers a user, gives them a role and returns an access token for them. */
+export async function loginAs(t: TestApp, role: 'viewer' | 'operator' | 'admin') {
+  const email = `${role}-${++userCounter}-${randomBytes(3).toString('hex')}@example.com`;
+  const password = 'long enough pass';
+  const { default: request } = await import('supertest');
+  await request(t.server).post('/api/auth/register').send({ email, password }).expect(201);
+  await t.db.pool.query('UPDATE users SET role = $2 WHERE email = $1', [email, role]);
+  const response = await request(t.server)
+    .post('/api/auth/login')
+    .send({ email, password })
+    .expect(200);
+  const body = response.body as { accessToken: string; user: { id: string } };
+  return { token: body.accessToken, userId: body.user.id };
+}
